@@ -1,0 +1,25 @@
+{
+  "meta": {
+    "name": "redmine",
+    "version": "0.1.0",
+    "description": "Renuo Redmine MCP server access, with the API key read from 1Password and added by nono's proxy"
+  },
+  "network": {
+    "custom_credentials": {
+      "redmine": {
+        "upstream": "https://redmine.renuo.ch",
+        "credential_key": "op://Employee/Renuo Redmine API Key/Anmeldedaten",
+        "env_var": "REDMINE_API_KEY",
+        "inject_mode": "header",
+        "inject_header": "X-Redmine-API-Key",
+        "credential_format": "{}",
+        "endpoint_rules": [
+          { "method": "POST", "path": "/mcp" },
+          { "method": "GET", "path": "/mcp" },
+          { "method": "DELETE", "path": "/mcp" }
+        ]
+      }
+    },
+    "credentials": ["redmine"]
+  }
+}
