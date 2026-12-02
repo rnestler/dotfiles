@@ -5,6 +5,7 @@
   },
   "extends": ["mise-dev"],
   "filesystem": {
-    "read_file": ["~/.tool-versions"]
+    "read_file": ["~/.tool-versions"],
+    "read": ["~/.cache/mise"]
   }
 }
