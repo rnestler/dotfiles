@@ -56,17 +56,20 @@ fi
 
 echo
 echo "== nctl (project scoped API service account)"
-ask organization "Organization"
-ask project "Project"
 ask client_id "Client ID"
 ask_secret client_secret "Client secret"
+# Only needed if nctl can't work them out from the credentials
+read -rp "Organization (Enter to skip): " organization
+read -rp "Project (Enter to skip): " project
 
 # Passed as environment variables, as arguments are visible in the process list
-NCTL_API_CLIENT_ID=$client_id NCTL_API_CLIENT_SECRET=$client_secret NCTL_ORGANIZATION=$organization \
-    nctl auth login --insecure-storage
+NCTL_API_CLIENT_ID=$client_id NCTL_API_CLIENT_SECRET=$client_secret \
+    nctl auth login --insecure-storage ${organization:+--organization="$organization"}
 unset client_secret
 # --force: service accounts in sub-projects may not be able to look up the project
-nctl auth set-project --force "$project"
+if [[ -n "$project" ]]; then
+    nctl auth set-project --force "$project"
+fi
 
 echo
 echo "== GitHub (fine-grained token, limited to the project's repository)"
