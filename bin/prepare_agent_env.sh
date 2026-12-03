@@ -2,6 +2,8 @@
 #
 # Prepares nctl and gh to work on a single project: removes all existing
 # credentials and logs in again with project scoped ones.
+#
+# Works without a keyring: the new secrets are stored in plain text files.
 
 set -euo pipefail
 
@@ -28,7 +30,16 @@ ask_secret() {
 }
 
 echo "== Removing existing credentials"
-nctl auth logout
+if ! nctl auth logout; then
+    # Without a keyring nctl can't always log out, so remove its local files.
+    # The token cache is shared with kubelogin (kubectl oidc-login).
+    nctl_files=("$HOME/.kube/cache/oidc-login" "${XDG_CONFIG_HOME:-$HOME/.config}/nctl/client-secrets")
+    echo "nctl couldn't log out. These would be deleted instead:" >&2
+    printf '  %s\n' "${nctl_files[@]}" >&2
+    read -rp "Delete them and continue? [y/N] " answer
+    [[ "$answer" == [yY] ]] || exit 1
+    rm -rf -- "${nctl_files[@]}"
+fi
 
 # gh can have multiple accounts on multiple hosts
 accounts=$(gh auth status --json hosts --jq '.hosts | to_entries[] | .key as $host | .value[] | "\($host) \(.login)"')
@@ -52,7 +63,7 @@ ask_secret client_secret "Client secret"
 
 # Passed as environment variables, as arguments are visible in the process list
 NCTL_API_CLIENT_ID=$client_id NCTL_API_CLIENT_SECRET=$client_secret NCTL_ORGANIZATION=$organization \
-    nctl auth login
+    nctl auth login --insecure-storage
 unset client_secret
 # --force: service accounts in sub-projects may not be able to look up the project
 nctl auth set-project --force "$project"
@@ -61,7 +72,7 @@ echo
 echo "== GitHub (fine-grained token, limited to the project's repository)"
 echo "Create one at https://github.com/settings/personal-access-tokens/new"
 ask_secret github_token "Token"
-gh auth login --hostname github.com --git-protocol https --with-token <<< "$github_token"
+gh auth login --hostname github.com --git-protocol https --insecure-storage --with-token <<< "$github_token"
 unset github_token
 
 echo
