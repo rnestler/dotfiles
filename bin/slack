@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if swaymsg '[app_id="slack"] move container to workspace current, focus' >/dev/null 2>&1; then
+if swaymsg '[app_id="slack"] move container to workspace current, focus'; then
     exit 0
 fi
 
-nohup /usr/bin/slack --enable-features=UseOzonePlatform --ozone-platform=wayland >/dev/null 2>&1 &
+/usr/bin/slack --enable-features=UseOzonePlatform --ozone-platform=wayland
