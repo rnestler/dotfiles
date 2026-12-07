@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if swaymsg '[app_id="Threema"] move container to workspace current, focus' >/dev/null 2>&1; then
+if swaymsg '[app_id="threema"] move container to workspace current, focus' >/dev/null 2>&1; then
     exit 0
 fi
 
