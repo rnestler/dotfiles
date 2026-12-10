@@ -9,6 +9,11 @@
   "filesystem": {
     "read_file": ["/opt/claude-code/bin/claude", "$HOME/dotfiles/claude/settings.json"]
   },
+  "environment": {
+    "set_vars": {
+      "DISABLE_TELEMETRY": "1"
+    }
+  },
   "network": {
     "network_profile": "developer",
     "allow_domain": [
