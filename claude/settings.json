@@ -27,8 +27,9 @@
   },
   "extraKnownMarketplaces": {},
   "sandbox": {
-    "enabled": false,
-    "allowUnsandboxedCommands": false
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "autoAllowBashIfSandboxed": false
   },
   "effortLevel": "high",
   "tui": "fullscreen",
