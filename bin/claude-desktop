@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if swaymsg '[app_id="com.anthropic.Claude"] move container to workspace current, focus'; then
+    exit 0
+fi
+
+/usr/bin/claude-desktop
